@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bloom — Combined (Career / Mentor / Safety)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fbf5ec; --card:#fff; --muted:#b9aeb6; --text:#3b2f34; --shadow:18px 18px 30px rgba(0,0,0,0.06);
+      --accent:#f6bbc0; --accent2:#d7b3ff; --mint:#9fe3d6; --gold:#fde49a;
+      --accent-cta: linear-gradient(135deg,#f6a8c0,#caa6ff);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Quicksand","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial;background:var(--bg);color:var(--text);padding:20px;-webkit-font-smoothing:antialiased}
+    .topbar{display:flex;align-items:center;gap:16px}
+    .menu-btn{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:6px 6px 18px rgba(0,0,0,0.06);cursor:pointer;transition:transform .18s}
+    .menu-btn:hover{transform:scale(1.02)}
+    h1{margin:0;font-size:32px}
+    .sub{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:18px}
+    .calendar-card{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);transition:transform .25s}
+    .small-card{background:var(--card);border-radius:14px;padding:16px;box-shadow:6px 6px 18px rgba(0,0,0,0.06);margin-bottom:14px;transition:transform .22s}
+    .donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;transition:all .35s}
+    .donut.animate{animation:donutGrow .6s cubic-bezier(.2,.9,.3,1)}
+    @keyframes donutGrow{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+    .btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:none;background:transparent;box-shadow:6px 6px 14px rgba(0,0,0,0.04);transition:transform .12s}
+    .btn:active{transform:translateY(2px)}
+    .mood-row{display:flex;gap:12px}
+    .emoji{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .18s,box-shadow .18s}
+    .emoji:hover{transform:translateY(-4px)}
+    .emoji.selected{box-shadow:0 12px 28px rgba(246,183,190,0.35);background:linear-gradient(180deg,#fff,#fff)}
+    .drawer{position:fixed;left:18px;top:18px;bottom:18px;width:300px;background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);transform:translateX(-420px);transition:transform .28s;z-index:60}
+    .drawer.open{transform:translateX(0)}
+    .nav-item{padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .12s}
+    .nav-item:hover{transform:translateX(6px)}
+    .nav-item.active{background:linear-gradient(90deg,#f7c3c9,#f2d9e0);color:#fff}
+    .page{display:none;opacity:0;transform:translateY(6px);transition:opacity .32s,transform .32s}
+    .page.show{display:block;opacity:1;transform:translateY(0)}
+    .year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .month{background:var(--card);border-radius:12px;padding:12px;box-shadow:6px 6px 18px rgba(0,0,0,0.04)}
+    .day{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);position:relative}
+    .small-month{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:12px}
+    .sm-day{height:48px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:background .18s,box-shadow .18s}
+    .sm-day.today{box-shadow:0 6px 18px rgba(246,188,192,0.25);background:linear-gradient(180deg,#fff,#fff)}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    /* Weekly summary cards (fixed) */
+    .summary { display:flex; gap:18px; margin-top:18px; align-items:stretch; flex-wrap:wrap; }
+    .summary .box {
+      flex:1 1 220px;
+      background:linear-gradient(180deg, rgba(233,224,238,0.35), rgba(247,242,246,0.6));
+      border-radius:18px; padding:22px 18px; box-shadow: 8px 8px 20px rgba(0,0,0,0.04);
+      text-align:center; min-width:180px; display:flex; flex-direction:column; justify-content:center;
+    }
+    .summary .box > .value { font-weight:700; font-size:28px; color:#7b4b5b; }
+    .summary .box > .label { color:var(--muted); margin-top:8px; font-size:13px; }
+    /* habits */
+    #habitsCompleted div > div > div { transition:width .5s cubic-bezier(.2,.9,.3,1) }
+    /* monthly trend */
+    .trend-bar{display:inline-block;width:6px;margin-right:3px;background:#efe6e6;transform:translateY(18px);opacity:0;transition:transform .5s,opacity .5s}
+    .trend-bar.show{transform:translateY(0);opacity:1}
+    .toggle{width:46px;height:26px;border-radius:30px;background:#f1e9ea;position:relative;cursor:pointer}
+    .toggle .knob{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;left:3px;top:3px;transition:left .18s}
+    .toggle.on{background:linear-gradient(90deg,#f7a8b0,#f39fb2)}
+    .toggle.on .knob{left:23px}
+
+    /* SheRise module styles merged to match Bloom look */
+    .sr-card{background:linear-gradient(180deg, #fff, #fff);border-radius:14px;padding:18px;box-shadow:6px 6px 18px rgba(0,0,0,0.04)}
+    .sr-input, textarea, select{width:100%;padding:10px;border-radius:10px;border:1px solid #f0eaea;background:transparent;color:var(--text)}
+    .sr-cta{background:var(--accent);border:none;padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer;margin-top:8px;box-shadow:0 6px 18px rgba(246,183,190,0.15)}
+    .sr-mentor{padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(247,242,246,0.6), rgba(247,242,246,0.4));margin-bottom:8px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr} .year-grid{grid-template-columns:repeat(2,1fr)} .two-col{grid-template-columns:1fr}}
+
+    /* Botpress webchat modal + button */
+    .chat-fab {
+      position:fixed;
+      right:22px;
+      bottom:22px;
+      width:64px;
+      height:64px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#f6a8c0,#caa6ff);
+      display:grid;
+      place-items:center;
+      box-shadow:0 20px 40px rgba(103,64,78,0.12);
+      cursor:pointer;
+      z-index:2000;
+      transition:transform .15s,box-shadow .15s;
+    }
+    .chat-fab:hover{ transform:translateY(-4px); box-shadow:0 26px 50px rgba(103,64,78,0.18); }
+    .chat-modal {
+      position:fixed; right:22px; bottom:96px; width:360px; height:520px; background:var(--card);
+      border-radius:12px; box-shadow:0 30px 60px rgba(0,0,0,0.18); overflow:hidden; z-index:1999; display:none; flex-direction:column;
+    }
+    .chat-modal.show{ display:flex; }
+    .chat-modal .header { padding:12px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f4eceb; background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96)); }
+    .chat-modal .header .title { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--text); }
+    .chat-modal iframe { width:100%; height:100%; border:0; flex:1 1 auto; }
+    .chat-close { background:transparent;border:none;font-size:18px;cursor:pointer }
+    @media(max-width:720px){
+      .chat-modal{ right:12px; left:12px; bottom:80px; width:auto; height:60vh; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Drawer (nav) -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:48px;height:48px;border-radius:50%;background:var(--accent-cta);display:grid;place-items:center;color:#fff">🌸</div>
+      <div><div style="font-weight:700">Bloom</div><div style="color:var(--muted);font-size:13px">v1.0</div></div>
+    </div>
+    <div id="navItems">
+      <!-- core bloom pages -->
+      <div class="nav-item active" data-page="dashboard">📊 Dashboard</div>
+      <div class="nav-item" data-page="calendar">📆 Calendar</div>
+      <div class="nav-item" data-page="weekly">📈 Weekly Analysis</div>
+      <div class="nav-item" data-page="monthly">📊 Monthly Insights</div>
+      <div class="nav-item" data-page="settings">⚙️ Settings</div>
+      <div class="nav-item" data-page="about">❣️ About</div>
+      <hr style="border:none;height:12px">
+      <!-- SheRise integrated pages -->
+      <div class="nav-item" data-page="career">💼 Career Recommender</div>
+      <div class="nav-item" data-page="mentor">🧑‍🏫 Mentor Finder</div>
+      <div class="nav-item" data-page="safety">🚨 Safety Alert</div>
+    </div>
+    <div style="position:absolute;bottom:18px;left:18px;color:var(--muted);font-size:13px">Bloom v1.0 · Made with 💕</div>
+  </div>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="menu-btn" id="menuBtn">☰</div>
+    <div><h1>Hi, <span style="color:#7b4b5b">bloom</span> 🌸</h1><div class="sub">into your best self.</div></div>
+  </div>
+
+  <main style="margin-top:18px">
+    <div class="grid" id="dashboardView">
+      <!-- Left: big calendar card -->
+      <section>
+        <div class="calendar-card" id="mainCalendar">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+            <div><button id="prevMonth">‹</button> <button id="nextMonth">›</button></div>
+          </div>
+          <div id="monthGrid" style="min-height:420px"></div>
+        </div>
+      </section>
+
+      <!-- Right: small cards -->
+      <aside style="display:flex;flex-direction:column">
+        <div class="small-card" style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:700">Daily Wellness</div><div style="color:var(--muted);font-size:13px">Great progress today!</div></div>
+          <div class="donut" id="wellnessDonut"><div id="donutNumber">78%</div></div>
+        </div>
+
+        <div class="small-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-weight:700">Hydration</div><div style="font-size:13px;color:var(--muted)">glasses</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:12px">
+              <button class="btn" id="decGl">-</button>
+              <div style="text-align:center"><div id="glCount" style="font-weight:700;font-size:20px">5</div><div style="color:var(--muted);font-size:12px">/8</div></div>
+              <button class="btn" id="incGl">+</button>
+            </div>
+            <div style="width:160px">
+              <div style="height:10px;background:#eee;border-radius:10px;overflow:hidden">
+                <div id="glBar" style="height:10px;border-radius:10px;width:60%;background:linear-gradient(90deg,#9fe3d6,#c1f0e8);transition:width .45s"></div>
+              </div>
+              <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:8px" id="glText">3 more to go</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="small-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700">Mood & Sleep</div><div style="color:var(--muted);font-size:13px">How are you feeling?</div>
+          </div>
+          <div class="mood-row" id="moodRow">
+            <div class="emoji" data-val="1">😟</div>
+            <div class="emoji" data-val="2">😕</div>
+            <div class="emoji" data-val="3">😐</div>
+            <div class="emoji" data-val="4">🙂</div>
+            <div class="emoji" data-val="5">😄</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+            <div style="color:var(--muted)">Sleep</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="btn" id="decSleep">-</button><div id="sleepVal" style="font-weight:700">7h</div><button class="btn" id="incSleep">+</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Pages area -->
+    <section id="pages" style="margin-top:28px">
+      <!-- Calendar (year) -->
+      <div id="page-calendar" class="page">
+        <div style="display:flex;justify-content:center;align-items:center;margin-bottom:12px">
+          <button id="yearPrev">‹</button><h2 id="viewYear" style="margin:0 12px">2025</h2><button id="yearNext">›</button>
+        </div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px">
+          <div style="background:var(--card);padding:8px 18px;border-radius:28px;box-shadow:6px 6px 18px rgba(0,0,0,0.04)">
+            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f6bbc0;margin-right:6px"></span> Mood
+            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#d7b3ff;margin-left:12px;margin-right:6px"></span> Stress
+            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#9fe3d6;margin-left:12px;margin-right:6px"></span> Productivity
+            <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#fde49a;margin-left:12px;margin-right:6px"></span> Self-care
+          </div>
+        </div>
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+
+      <!-- Weekly -->
+      <div id="page-weekly" class="page">
+        <h2 style="margin-top:6px">📈 Weekly Analysis</h2>
+        <div style="color:var(--muted);margin-top:6px">Your wellness summary for this week</div>
+        <div class="two-col" style="margin-top:18px">
+          <div class="small-card" style="min-height:140px;padding:18px">
+            <div style="font-weight:700;margin-bottom:6px">Mood Tracker</div>
+            <div id="moodBars" style="display:flex;gap:18px;align-items:flex-end;height:74px"></div>
+            <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:12px;font-size:13px"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+          </div>
+          <div class="small-card" style="min-height:140px;padding:18px">
+            <div style="font-weight:700;margin-bottom:6px">Sleep Hours</div>
+            <div id="sleepBars" style="display:flex;gap:18px;align-items:flex-end;height:74px"></div>
+            <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:12px;font-size:13px"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
+            <div style="text-align:center;color:var(--muted);margin-top:10px" id="sleepAvg">Avg: 7.1h</div>
+          </div>
+
+          <div class="small-card" style="min-height:140px;padding:18px">
+            <div style="font-weight:700;margin-bottom:6px">Water Intake</div>
+            <div style="display:flex;justify-content:center;height:52px;align-items:center"><div id="waterDots" style="display:flex;gap:18px;width:70%;justify-content:space-between"></div></div>
+            <div style="text-align:center;color:var(--muted);margin-top:12px">Goal: 8 glasses/day</div>
+          </div>
+
+          <div class="small-card" style="min-height:140px;padding:18px">
+            <div style="font-weight:700;margin-bottom:6px">Habits Completed</div>
+            <div id="habitsCompleted" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="summary" style="margin-top:18px">
+          <div class="box"><div class="value" id="avgMood">4.0</div><div class="label">Avg Mood</div></div>
+          <div class="box"><div class="value" id="avgSleep">7.1h</div><div class="label">Avg Sleep</div></div>
+          <div class="box"><div class="value" id="avgGlasses">7</div><div class="label">Avg Glasses</div></div>
+          <div class="box"><div class="value" id="habitsDone">18</div><div class="label">Habits Done</div></div>
+        </div>
+      </div>
+
+      <!-- Monthly -->
+      <div id="page-monthly" class="page">
+        <h2 style="margin-top:6px">Monthly Insights</h2>
+        <div class="summary" style="margin-top:12px">
+          <div class="box"><div class="value" id="streak">0</div><div class="label">Day Streak</div></div>
+          <div class="box"><div class="value" id="goalsMet">0%</div><div class="label">Goals Met</div></div>
+          <div class="box"><div class="value" id="activeDays">0</div><div class="label">Active Days</div></div>
+          <div class="box"><div class="value" id="improvement">+0%</div><div class="label">Improvement</div></div>
+        </div>
+
+        <div class="small-card" style="margin-top:12px">
+          <div style="font-weight:700">Monthly Mood Trend</div>
+          <div id="monthlyTrend" style="height:120px;margin-top:8px;display:flex;align-items:flex-end"></div>
+        </div>
+
+        <div class="small-card" style="margin-top:12px">
+          <div style="font-weight:700">Achievements Unlocked</div>
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <div style="flex:1;background:#fbf0fb;padding:12px;border-radius:10px;text-align:center">⭐<div style="color:var(--muted)">First Week</div></div>
+            <div style="flex:1;background:#f0fbf8;padding:12px;border-radius:10px;text-align:center">💧<div style="color:var(--muted)">Hydrated</div></div>
+            <div style="flex:1;background:#fbf7ed;padding:12px;border-radius:10px;text-align:center">😴<div style="color:var(--muted)">Well Rested</div></div>
+            <div style="flex:1;background:#fff6eb;padding:12px;border-radius:10px;text-align:center">🧘<div style="color:var(--muted)">Mindful</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="page-settings" class="page">
+        <h2 style="margin-top:6px">Settings</h2>
+        <div class="small-card" style="margin-top:12px">
+          <div style="font-weight:700">Profile</div>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+            <label>Display Name</label><input type="text" id="displayName"/>
+            <label>Age</label><input type="number" id="ageInput" min="0" max="120" />
+            <label>Email</label><input type="email" id="emailAddr"/>
+            <div style="margin-top:8px"><button id="saveProfile">Save</button></div>
+          </div>
+        </div>
+
+        <div class="small-card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:700">Appearance</div><div style="color:var(--muted)">Dark Floral Theme<br><small style="color:var(--muted)">Switch to dark mode</small></div></div>
+          <div><div class="toggle" id="darkToggle"><div class="knob"></div></div></div>
+        </div>
+
+        <div class="small-card" style="margin-top:12px">
+          <div style="font-weight:700">Notifications</div>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div>Enable Notifications</div><div class="toggle" data-key="enableNotifications"><div class="knob"></div></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><div>Daily Reminder</div><div class="toggle" data-key="dailyReminder"><div class="knob"></div></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><div>Weekly Report</div><div class="toggle" data-key="weeklyReport"><div class="knob"></div></div></div>
+          </div>
+        </div>
+
+        <div class="small-card" style="margin-top:12px">
+          <div style="font-weight:700">Account</div>
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <button id="exportData">Export Data</button>
+            <button id="privacy">Privacy Settings</button>
+            <button id="deleteAccount" style="background:#ffdede">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div id="page-about" class="page">
+        <div style="text-align:center;margin-top:12px"><div style="width:120px;height:120px;border-radius:50%;background:var(--accent-cta);display:inline-grid;place-items:center;color:#fff;font-size:44px">🌸</div><h2>Bloom</h2><div style="color:var(--muted)">into your best self<br>Version 1.0.0</div></div>
+        <div class="small-card" style="margin-top:20px"><div style="font-weight:700">Our Mission</div><div style="color:var(--muted);margin-top:8px">Bloom is designed to help you nurture your wellbeing through gentle daily tracking. We believe that small, consistent steps lead to meaningful transformation.</div></div>
+      </div>
+
+      <!-- --- Integrated SheRise Pages --- -->
+
+      <!-- Career -->
+      <div id="page-career" class="page">
+        <h2>Career Recommender</h2>
+        <div class="sr-card" style="margin-top:12px">
+          <p style="color:var(--muted)">Type your skills (comma separated) and click Recommend.</p>
+          <input id="skills" class="sr-input" placeholder="e.g. python, communication, excel" />
+          <button class="sr-cta" onclick="recommendCareer()">Recommend</button>
+          <div id="result" style="margin-top:12px;background:transparent;padding:6px;border-radius:8px"></div>
+        </div>
+      </div>
+
+      <!-- Mentor -->
+      <div id="page-mentor" class="page">
+        <h2>Mentor Finder</h2>
+        <div class="sr-card" style="margin-top:12px">
+          <p style="color:var(--muted)">Choose a field to see available mentors.</p>
+          <select id="field" class="sr-input">
+            <option value="tech">Tech</option>
+            <option value="business">Business</option>
+            <option value="creative">Creative</option>
+          </select>
+          <button class="sr-cta" onclick="showMentors()">Show Mentors</button>
+          <div id="mentors" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- Safety -->
+      <div id="page-safety" class="page">
+        <h2>Safety Alert</h2>
+        <div class="sr-card" style="margin-top:12px">
+          <p style="color:var(--muted)">Type a message below. If the prototype detects danger keywords (help/danger/save me) it will show an alert (simulated).</p>
+          <textarea id="safetext" rows="3" class="sr-input" placeholder="Type message to simulate monitoring..."></textarea>
+          <button class="sr-cta" onclick="checkSafety()">Start Check</button>
+          <div id="safetyout" style="margin-top:12px;color:var(--muted)"></div>
+          <hr style="margin:12px 0;border:none;border-top:1px solid #f0eaea" />
+          <p style="color:var(--muted)">Optional: click the red button to trigger immediate emergency action (simulated).</p>
+          <button style="background:#ff6b6b;color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer" onclick="triggerEmergency()">Trigger Emergency</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Botpress Chat floating button + modal -->
+  <div class="chat-fab" id="chatFab" role="button" aria-label="Open chat" title="Chat with Bloom" onclick="toggleChat()">
+    💬
+  </div>
+
+  <div class="chat-modal" id="chatModal" aria-hidden="true">
+    <div class="header">
+      <div class="title"><div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#f6a8c0,#caa6ff);display:grid;place-items:center;color:#fff">🤖</div><div style="margin-left:6px">Bloom Assistant</div></div>
+      <div><button class="chat-close" aria-label="Close chat" onclick="toggleChat()">✕</button></div>
+    </div>
+    <!-- iframe using the shareable webchat URL you provided -->
+    <iframe id="bpWebchatFrame" src="https://cdn.botpress.cloud/webchat/v2.3/shareable.html?configUrl=https://files.bpcontent.cloud/2025/04/11/10/20250411105127-ZP0GRIKD.json" title="Bloom webchat" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  </div>
+
+  <script>
+    // ---------- State ----------
+    const state = {
+      displayYear: new Date().getFullYear(),
+      displayMonth: new Date().getMonth(),
+      today: new Date().toISOString().slice(0,10),
+      entries: JSON.parse(localStorage.getItem('bloom.entries')||'{}'),
+      profile: JSON.parse(localStorage.getItem('bloom.profile')||'{}')
+    };
+    function save(){ localStorage.setItem('bloom.entries', JSON.stringify(state.entries)); }
+    function saveProfile(){ localStorage.setItem('bloom.profile', JSON.stringify(state.profile)); }
+
+    // ---------- drawer toggle + nav wiring ----------
+    const drawer = document.getElementById('drawer');
+    document.getElementById('menuBtn').addEventListener('click', ()=> drawer.classList.toggle('open'));
+    document.querySelectorAll('.nav-item').forEach(it=>{
+      it.addEventListener('click', ()=> {
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        it.classList.add('active');
+        showPage(it.dataset.page);
+        drawer.classList.remove('open');
+      });
+    });
+
+    // showPage supports bloom pages + integrated sheRise pages
+    function showPage(page){
+      // dashboard is main grid view
+      if(page === 'dashboard'){ document.getElementById('dashboardView').style.display='grid'; document.getElementById('pages').style.display='none'; }
+      else { document.getElementById('dashboardView').style.display='none'; document.getElementById('pages').style.display='block'; }
+
+      // hide all pages then show target
+      document.querySelectorAll('#pages .page').forEach(p=>{ p.classList.remove('show'); p.style.display='none'; });
+      const el = document.getElementById('page-' + page);
+      if(el){ el.style.display='block'; requestAnimationFrame(()=> el.classList.add('show')); }
+
+      // run any renderers as needed
+      if(page === 'calendar') renderYearGrid(state.displayYear);
+      if(page === 'weekly') renderWeekly();
+      if(page === 'monthly') renderMonthly();
+      if(page === 'settings') loadProfile();
+    }
+
+    // default start on dashboard
+    showPage('dashboard');
+
+    // ---------- small month (dashboard) ----------
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function renderSmallMonth(y,m){
+      const container = document.getElementById('monthGrid'); container.innerHTML = '';
+      const title = document.createElement('div'); title.style.fontWeight='600'; title.style.fontSize='20px'; title.textContent = monthNames[m] + ' ' + y;
+      container.appendChild(title);
+      const labels = ['M','T','W','T','F','S','S'];
+      const labelRow = document.createElement('div'); labelRow.style.display='grid'; labelRow.style.gridTemplateColumns='repeat(7,1fr)'; labelRow.style.margin='10px 0';
+      labels.forEach(l=>{ const d=document.createElement('div'); d.style.textAlign='center'; d.style.color='var(--muted)'; d.textContent=l; labelRow.appendChild(d);});
+      container.appendChild(labelRow);
+
+      const grid = document.createElement('div'); grid.style.display='grid'; grid.style.gridTemplateColumns='repeat(7,1fr)'; grid.style.gap='10px';
+      const firstDay = new Date(y,m,1).getDay(); const offset = (firstDay === 0)?6:firstDay-1;
+      for(let i=0;i<offset;i++){ grid.appendChild(document.createElement('div')); }
+      const daysInMonth = new Date(y,m+1,0).getDate();
+      for(let d=1; d<=daysInMonth; d++){
+        const cell = document.createElement('div'); cell.className='sm-day'; cell.style.height='42px'; cell.style.display='grid'; cell.style.placeItems='center'; cell.textContent = d;
+        const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        if(state.entries[key]){ cell.style.color='#7b4b5b'; cell.style.fontWeight='600'; }
+        if(key === state.today) cell.classList.add('today');
+        grid.appendChild(cell);
+      }
+      container.appendChild(grid);
+    }
+
+    // ---------- donut ----------
+    function renderDonut(){
+      const e = state.entries[state.today] || {mood:4, sleep:7, glasses:5};
+      const score = Math.round(((e.mood/5)*0.5 + Math.min(e.sleep,9)/9*0.3 + Math.min(e.glasses,10)/8*0.2)*100);
+      const donut = document.getElementById('wellnessDonut');
+      const number = document.getElementById('donutNumber');
+      donut.classList.remove('animate');
+      number.textContent = score + '%';
+      donut.style.background = `conic-gradient(#f6bbc0 0 ${score}%, #f3e7e9 ${score}% 100%)`;
+      requestAnimationFrame(()=> requestAnimationFrame(()=> donut.classList.add('animate')));
+    }
+
+    // ---------- hydration & ensure today ----------
+    function ensureToday(){ if(!state.entries[state.today]) state.entries[state.today] = {mood:4,sleep:7,glasses:5,habits:{meditation:false,exercise:false,read:false,journal:false}}; }
+    function setGlasses(n){
+      ensureToday();
+      state.entries[state.today].glasses = Math.max(0,Math.min(12,n));
+      document.getElementById('glCount').textContent = state.entries[state.today].glasses;
+      document.getElementById('glBar').style.width = Math.min(100,Math.round(state.entries[state.today].glasses/8*100))+'%';
+      document.getElementById('glText').textContent = Math.max(0,8-state.entries[state.today].glasses) + (state.entries[state.today].glasses>=8? ' target met' : ' more to go');
+      save(); renderDonut(); renderWeekly(); renderMonthly(); renderSmallMonth(state.displayYear,state.displayMonth);
+    }
+    document.getElementById('incGl').addEventListener('click', ()=> setGlasses((state.entries[state.today]?.glasses||5)+1));
+    document.getElementById('decGl').addEventListener('click', ()=> setGlasses((state.entries[state.today]?.glasses||5)-1));
+
+    // ---------- mood & sleep ----------
+    document.querySelectorAll('#moodRow .emoji').forEach(el => el.addEventListener('click', ()=>{
+      const val = Number(el.dataset.val); ensureToday(); state.entries[state.today].mood = val; save();
+      document.querySelectorAll('#moodRow .emoji').forEach(e=>e.classList.toggle('selected', Number(e.dataset.val)===val));
+      renderDonut(); renderWeekly(); renderMonthly(); renderSmallMonth(state.displayYear, state.displayMonth);
+    }));
+    function setSleep(h){ ensureToday(); state.entries[state.today].sleep = Math.max(0,Math.min(24,h)); document.getElementById('sleepVal').textContent = state.entries[state.today].sleep + 'h'; save(); renderDonut(); renderWeekly(); renderMonthly(); renderSmallMonth(state.displayYear, state.displayMonth); }
+    document.getElementById('incSleep').addEventListener('click', ()=> setSleep((state.entries[state.today]?.sleep||7)+1));
+    document.getElementById('decSleep').addEventListener('click', ()=> setSleep((state.entries[state.today]?.sleep||7)-1));
+
+    // ---------- small month nav ----------
+    document.getElementById('prevMonth').addEventListener('click', ()=> { state.displayMonth--; if(state.displayMonth < 0){ state.displayMonth = 11; state.displayYear--; } renderSmallMonth(state.displayYear, state.displayMonth); });
+    document.getElementById('nextMonth').addEventListener('click', ()=> { state.displayMonth++; if(state.displayMonth>11){ state.displayMonth=0; state.displayYear++; } renderSmallMonth(state.displayYear, state.displayMonth); });
+
+    // ---------- year grid ----------
+    function renderYearGrid(y){
+      document.getElementById('viewYear').textContent = y;
+      const container = document.getElementById('yearGrid'); container.innerHTML = '';
+      for(let m=0;m<12;m++){
+        const box = document.createElement('div'); box.className='month';
+        const title = document.createElement('h4'); title.style.margin='0 0 8px 0'; title.style.textAlign='center'; title.textContent = monthNames[m];
+        box.appendChild(title);
+        const days = document.createElement('div'); days.style.display='grid'; days.style.gridTemplateColumns='repeat(7,1fr)'; days.style.gap='6px';
+        const firstDay = new Date(y,m,1).getDay(); const offset = (firstDay===0)?6:firstDay-1;
+        for(let i=0;i<offset;i++) days.appendChild(document.createElement('div'));
+        const total = new Date(y,m+1,0).getDate();
+        for(let d=1; d<=total; d++){
+          const cell = document.createElement('div'); cell.className='day'; cell.textContent = d;
+          const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          if(state.entries[key]){ cell.style.color='#7b4b5b'; cell.style.fontWeight='600'; const dots=document.createElement('div'); dots.style.display='flex'; dots.style.justifyContent='center'; dots.style.marginTop='6px';
+            if(state.entries[key].mood) { const a=document.createElement('div'); a.style.width='6px'; a.style.height='6px'; a.style.borderRadius='50%'; a.style.background='#f6bbc0'; a.style.margin='0 2px'; dots.appendChild(a); }
+            if(state.entries[key].stress){ const a=document.createElement('div'); a.style.width='6px'; a.style.height='6px'; a.style.borderRadius='50%'; a.style.background='#d7b3ff'; a.style.margin='0 2px'; dots.appendChild(a); }
+            if(state.entries[key].productivity){ const a=document.createElement('div'); a.style.width='6px'; a.style.height='6px'; a.style.borderRadius='50%'; a.style.background='#9fe3d6'; a.style.margin='0 2px'; dots.appendChild(a); }
+            if(state.entries[key].habits && Object.values(state.entries[key].habits).some(Boolean)){ const a=document.createElement('div'); a.style.width='6px'; a.style.height='6px'; a.style.borderRadius='50%'; a.style.background='#fde49a'; a.style.margin='0 2px'; dots.appendChild(a); }
+            cell.appendChild(dots);
+          }
+          days.appendChild(cell);
+        }
+        box.appendChild(days); container.appendChild(box);
+      }
+    }
+    document.getElementById('yearPrev').addEventListener('click', ()=> { state.displayYear--; renderYearGrid(state.displayYear); });
+    document.getElementById('yearNext').addEventListener('click', ()=> { state.displayYear++; renderYearGrid(state.displayYear); });
+
+    // ---------- weekly rendering ----------
+    function renderWeekly(){
+      const moodBars = document.getElementById('moodBars'); moodBars.innerHTML=''; const sleepBars = document.getElementById('sleepBars'); sleepBars.innerHTML=''; const waterDots = document.getElementById('waterDots'); waterDots.innerHTML='';
+      const last7 = []; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); last7.push(d.toISOString().slice(0,10)); }
+      let moodSum=0, sleepSum=0, glSum=0, habitCount=0, activeDays=0;
+      last7.forEach(k=>{
+        const e = state.entries[k] || null;
+        const mood = e? (e.mood||0):0; const sleep = e? (e.sleep||0):0; const gl = e? (e.glasses||0):0;
+        if(e){ activeDays++; moodSum += mood; sleepSum += sleep; glSum += gl; if(e.habits) habitCount += Object.values(e.habits).filter(Boolean).length; }
+        const mb = document.createElement('div'); mb.style.width='12%'; mb.style.display='flex'; mb.style.flexDirection='column'; mb.style.alignItems='center';
+        const mbar = document.createElement('div'); mbar.style.width='100%'; mbar.style.borderRadius='12px'; mbar.style.height='8px'; mbar.style.background='#f0eaea';
+        mb.appendChild(mbar); moodBars.appendChild(mb);
+        requestAnimationFrame(()=>{ const mh = Math.round((mood/5)*100); mbar.style.height = (mh ? (18 + (mh/100)*48) : 8) + 'px'; mbar.style.background = mood ? 'linear-gradient(90deg,#f6bbc0,#d7b3ff)' : '#f0eaea'; });
+        const sb = document.createElement('div'); sb.style.width='12%'; sb.style.display='flex'; sb.style.flexDirection='column'; sb.style.alignItems='center';
+        const sbar = document.createElement('div'); sbar.style.width='100%'; sbar.style.borderRadius='10px'; sbar.style.height='8px'; sbar.style.background = '#f0eaea';
+        sb.appendChild(sbar); sleepBars.appendChild(sb);
+        requestAnimationFrame(()=>{ const sh = Math.round((sleep/10)*100); sbar.style.height = (sh ? (12 + (sh/100)*60) : 8) + 'px'; sbar.style.background = sleep ? 'linear-gradient(90deg,#c9a0ff,#f6bbc0)' : '#f0eaea'; });
+        const dw = document.createElement('div'); dw.style.display='flex'; dw.style.justifyContent='center'; const dot = document.createElement('div'); dot.style.width='14px'; dot.style.height='14px'; dot.style.borderRadius='50%'; dot.style.background = '#efefef'; dw.appendChild(dot); waterDots.appendChild(dw);
+        requestAnimationFrame(()=>{ dot.style.background = (gl>=8? '#9fe3d6' : (gl>0? '#f6bbc0' : '#efefef')); });
+      });
+      const avgMood = activeDays? (moodSum/activeDays).toFixed(1) : 4.0;
+      const avgSleep = activeDays? (sleepSum/activeDays).toFixed(1) : 7.1;
+      const avgGl = activeDays? Math.round(glSum/activeDays) : 7;
+      document.getElementById('avgMood').textContent = parseFloat(avgMood).toFixed(1);
+      document.getElementById('avgSleep').textContent = parseFloat(avgSleep).toFixed(1) + 'h';
+      document.getElementById('avgGlasses').textContent = avgGl;
+      document.getElementById('habitsDone').textContent = habitCount;
+      document.getElementById('sleepAvg').textContent = 'Avg: ' + parseFloat(avgSleep).toFixed(1) + 'h';
+
+      // habits
+      const habits = ['Morning meditation','Exercise','Read 30 mins','Journaling']; const hc = document.getElementById('habitsCompleted'); hc.innerHTML = '';
+      habits.forEach((label,idx)=>{
+        let prog = 0; const map = ['meditation','exercise','read','journal'];
+        last7.forEach(k=>{ const e = state.entries[k]; if(e && e.habits && e.habits[map[idx]]) prog++; });
+        const row = document.createElement('div'); row.style.marginBottom='12px';
+        const lr = document.createElement('div'); lr.style.display='flex'; lr.style.justifyContent='space-between'; lr.innerHTML = `<div>${label}</div><div style="color:var(--muted)">${prog}/7</div>`;
+        const wrap = document.createElement('div'); wrap.style.height='10px'; wrap.style.background='#f0eaf0'; wrap.style.borderRadius='8px'; wrap.style.marginTop='8px';
+        const inner = document.createElement('div'); inner.style.height='100%'; inner.style.width = '0%'; inner.style.borderRadius='8px';
+        const colors = ['linear-gradient(90deg,#c9a0ff,#f6bbc0)','linear-gradient(90deg,#f6bbc0,#f4a1b5)','linear-gradient(90deg,#9fe3d6,#c1f0e8)','linear-gradient(90deg,#fde49a,#f7e2a8)'];
+        inner.style.background = colors[idx%colors.length]; wrap.appendChild(inner); row.appendChild(lr); row.appendChild(wrap); hc.appendChild(row);
+        requestAnimationFrame(()=> { inner.style.width = (Math.round(prog/7*100)) + '%'; });
+      });
+    }
+
+    // ---------- monthly ----------
+    function renderMonthly(){
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth();
+      const daysInMonth = new Date(y,m+1,0).getDate();
+      let active=0, goalsMet=0, maxStreak=0, curStreak=0;
+      for(let d=1; d<=daysInMonth; d++){
+        const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const e = state.entries[key];
+        if(e){ active++; const met = ((e.glasses>=8?1:0)+(e.sleep>=7?1:0)+(e.mood>=4?1:0))/3 >= 0.66 ? 1:0; goalsMet += met; curStreak++; }
+        else { if(curStreak>0){ if(curStreak>maxStreak) maxStreak=curStreak; } curStreak = 0; }
+      }
+      if(curStreak>maxStreak) maxStreak = curStreak;
+      document.getElementById('streak').textContent = maxStreak || 0;
+      document.getElementById('goalsMet').textContent = active ? Math.round(goalsMet/active*100)+'%' : '0%';
+      document.getElementById('activeDays').textContent = active;
+      document.getElementById('improvement').textContent = '+15%';
+      const trend = document.getElementById('monthlyTrend'); trend.innerHTML='';
+      for(let d=1; d<=daysInMonth; d++){
+        const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const e = state.entries[key];
+        const bar = document.createElement('div'); bar.className='trend-bar'; bar.style.height = (e? (10 + (e.mood||0)*8) : 6) + 'px'; bar.style.background = e ? 'linear-gradient(180deg,#f6bbc0,#c9a0ff)' : '#efe6e6';
+        trend.appendChild(bar);
+      }
+      Array.from(trend.children).forEach((b,i)=> setTimeout(()=> b.classList.add('show'), i*12));
+    }
+
+    // ---------- settings/profile ----------
+    function loadProfile(){
+      document.getElementById('displayName').value = state.profile.name || 'Bloom';
+      document.getElementById('ageInput').value = state.profile.age || '';
+      document.getElementById('emailAddr').value = state.profile.email || 'hello@bloom.app';
+      document.querySelectorAll('.toggle[data-key]').forEach(t=>{
+        const k = t.dataset.key; const on = !!state.profile[k];
+        t.classList.toggle('on', on);
+        t.onclick = ()=>{ state.profile[k] = !state.profile[k]; t.classList.toggle('on'); saveProfile(); };
+      });
+    }
+    document.getElementById('saveProfile').addEventListener('click', ()=>{
+      state.profile.name = document.getElementById('displayName').value;
+      const ageVal = document.getElementById('ageInput').value;
+      state.profile.age = ageVal ? Number(ageVal) : undefined;
+      state.profile.email = document.getElementById('emailAddr').value;
+      saveProfile(); alert('Profile saved');
+    });
+    document.getElementById('darkToggle').addEventListener('click', ()=>{
+      document.getElementById('darkToggle').classList.toggle('on');
+      if(document.getElementById('darkToggle').classList.contains('on')){ document.body.style.background='#121212'; document.body.style.color='#fff'; } else { document.body.style.background = getComputedStyle(document.documentElement).getPropertyValue('--bg'); document.body.style.color = getComputedStyle(document.documentElement).getPropertyValue('--text'); }
+    });
+
+    document.getElementById('exportData').addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify({entries:state.entries,profile:state.profile},null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'bloom-data.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('deleteAccount').addEventListener('click', ()=>{ if(confirm('Delete all local data?')){ localStorage.removeItem('bloom.entries'); localStorage.removeItem('bloom.profile'); location.reload(); } });
+
+    // ---------- calendar day click ----------
+    document.addEventListener('click', (ev)=>{
+      const t = ev.target;
+      if(t.classList.contains('day') || t.classList.contains('sm-day')){
+        const inMonth = t.closest('.month');
+        const inSmall = t.closest('#monthGrid');
+        if(inMonth){
+          const monthEls = Array.from(document.querySelectorAll('.month'));
+          const monthIdx = monthEls.indexOf(inMonth);
+          const day = Number(t.textContent); if(!day) return;
+          const key = `${state.displayYear}-${String(monthIdx+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          if(state.entries[key]){ const newMood = prompt('Mood 1-5', state.entries[key].mood||4); if(newMood!==null){ state.entries[key].mood = Number(newMood); save(); renderYearGrid(state.displayYear); renderMonthly(); renderWeekly(); } }
+          else { state.entries[key] = {mood: Math.ceil(Math.random()*5), sleep: Math.ceil(5+Math.random()*4), glasses: Math.ceil(Math.random()*8), habits:{meditation:false,exercise:false,read:false,journal:false}}; save(); renderYearGrid(state.displayYear); renderMonthly(); renderWeekly(); }
+        }
+        if(inSmall){
+          const day = Number(t.textContent); if(!day) return;
+          const key = `${state.displayYear}-${String(state.displayMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          if(state.entries[key]){ const newMood = prompt('Mood 1-5', state.entries[key].mood||4); if(newMood!==null){ state.entries[key].mood = Number(newMood); save(); renderSmallMonth(state.displayYear, state.displayMonth); renderMonthly(); renderWeekly(); } }
+          else { state.entries[key] = {mood: Math.ceil(Math.random()*5), sleep: Math.ceil(5+Math.random()*4), glasses: Math.ceil(Math.random()*8), habits:{meditation:false,exercise:false,read:false,journal:false}}; save(); renderSmallMonth(state.displayYear, state.displayMonth); renderMonthly(); renderWeekly(); }
+        }
+      }
+    });
+
+    // ---------- init ----------
+    if(!state.entries[state.today]) state.entries[state.today] = {mood:4,sleep:7,glasses:5,habits:{meditation:false,exercise:false,read:false,journal:false}};
+    function applyTodayUI(){
+      const e = state.entries[state.today];
+      document.getElementById('glCount').textContent = e.glasses;
+      document.getElementById('glBar').style.width = Math.min(100,Math.round(e.glasses/8*100))+'%';
+      document.getElementById('glText').textContent = Math.max(0,8-e.glasses)+' more to go';
+      document.getElementById('sleepVal').textContent = e.sleep + 'h';
+      document.querySelectorAll('#moodRow .emoji').forEach(el => el.classList.toggle('selected', Number(el.dataset.val) === e.mood));
+    }
+    applyTodayUI();
+    renderDonut();
+    renderSmallMonth(state.displayYear, state.displayMonth);
+    renderYearGrid(state.displayYear);
+    renderWeekly();
+    renderMonthly();
+
+    // ---------- --- SheRise module JS (career/mentor/safety) --- ----------
+    const mentorsData = {
+      tech: [
+        {name:"Asha Kumar", role:"Software Engineer", bio:"ML basics, Python", contact:"+91-9000000001"},
+        {name:"Divya Rao", role:"AI Researcher", bio:"NLP mentor", contact:"+91-9000000002"}
+      ],
+      business: [
+        {name:"Riya Patel", role:"Marketing Lead", bio:"Digital marketing, resume tips", contact:"+91-9000000003"}
+      ],
+      creative: [
+        {name:"Naina S.", role:"Product Designer", bio:"UI/UX and portfolio help", contact:"+91-9000000004"}
+      ]
+    };
+
+    function recommendCareer(){
+      const text = (document.getElementById('skills')?.value || '').toLowerCase();
+      let out = [];
+      if(!text.trim()){ document.getElementById('result').innerHTML = '<div style="color:var(--muted)">Please enter skills.</div>'; return; }
+      if(text.includes('python')||text.includes('data')) out.push('<strong>Data Analyst</strong> — Take: Intro to Data Analysis (free)');
+      if(text.includes('python')||text.includes('ml')) out.push('<strong>AI Intern</strong> — Take: ML Crash Course');
+      if(text.includes('communication')||text.includes('sales')) out.push('<strong>Sales / HR</strong> — Take: Effective Communication');
+      if(text.includes('design')||text.includes('ui')) out.push('<strong>UI/UX Designer</strong> — Take: Intro to Figma');
+      if(text.includes('excel')) out.push('<strong>Business Analyst</strong> — Take: Excel for Beginners');
+      if(out.length===0) out.push('No direct matches found. Try broader keywords like "communication", "python", "design".');
+      document.getElementById('result').innerHTML = out.map(x=>`<div style="padding:10px;border-radius:10px;margin-bottom:8px;background:linear-gradient(90deg, rgba(247,242,246,0.6), rgba(247,242,246,0.4))">${x}</div>`).join('');
+    }
+
+    function showMentors(){
+      const f = document.getElementById('field').value;
+      const list = mentorsData[f] || [];
+      const el = document.getElementById('mentors');
+      el.innerHTML = list.map(m=>`<div class="sr-mentor"><strong>${m.name}</strong> — ${m.role}<br><span style="color:var(--muted)">${m.bio}</span><br><button style="margin-top:8px;padding:6px;border-radius:8px;border:none;cursor:pointer;background:var(--accent);color:#fff" onclick="copyContact('${m.contact}')">Copy Contact</button></div>`).join('');
+    }
+
+    function copyContact(c){
+      navigator.clipboard?.writeText(c);
+      alert('Contact copied: ' + c);
+    }
+
+    function checkSafety(){
+      const txt = document.getElementById('safetext').value;
+      detectDanger(txt);
+    }
+
+    function detectDanger(text){
+      const dangerWords = ['help','danger','save me','abuse','attack','police'];
+      const found = dangerWords.filter(w=> text.toLowerCase().includes(w));
+      if(found.length){
+        const msg = 'Emergency detected: ' + found.join(', ');
+        document.getElementById('safetyout').innerHTML = `<strong style="color:#ff6b6b">${msg}</strong><br><span style="color:var(--muted)">Simulated alert sent to emergency contact.</span>`;
+        // In a real app you can POST to your backend here.
+        console.log('SIMULATED ALERT:', msg);
+        return true;
+      } else {
+        document.getElementById('safetyout').innerHTML = '<span style="color:var(--muted)">No danger keywords detected.</span>';
+        return false;
+      }
+    }
+
+    function triggerEmergency(){
+      document.getElementById('safetyout').innerHTML = '<strong style="color:#ff6b6b">Emergency triggered manually. Simulated SMS sent.</strong>';
+      console.log('SIMULATED EMERGENCY TRIGGER');
+    }
+
+    // ---------- Botpress chat open/close ----------
+    const chatFab = document.getElementById('chatFab');
+    const chatModal = document.getElementById('chatModal');
+
+    function toggleChat(){
+      const isOpen = chatModal.classList.contains('show');
+      if(isOpen){
+        chatModal.classList.remove('show');
+        chatModal.setAttribute('aria-hidden','true');
+      } else {
+        chatModal.classList.add('show');
+        chatModal.setAttribute('aria-hidden','false');
+        // Focus the iframe (best effort)
+        const iframe = document.getElementById('bpWebchatFrame');
+        try { iframe.contentWindow && iframe.contentWindow.focus(); } catch(e){ /* cross-origin may block focus — that's fine */ }
+      }
+    }
+
+    // Close chat if user presses Esc
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ chatModal.classList.remove('show'); chatModal.setAttribute('aria-hidden','true'); } });
+
+    // ---------- make sure UI consistent on load ----------
+    (function initialUI(){
+      renderSmallMonth(state.displayYear, state.displayMonth);
+      loadProfile();
+    })();
+
+  </script>
+</body>
+</html>
